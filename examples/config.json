@@ -1,0 +1,12 @@
+{
+ "presets": {
+  "narration": {"model": "inworld-tts-2", "voiceId": "Dennis", "language": "en-US"},
+  "expressive": {"model": "inworld-tts-2", "voiceId": "Ashley", "language": "en-US", "steering": true},
+  "draft": {"model": "inworld-tts-2-flash", "voiceId": "Dennis", "language": "en-US"},
+  "slow": {"model": "inworld-tts-2", "voiceId": "Dennis", "language": "en-US", "speakingRate": 0.85}
+ },
+ "prices": {
+  "inworld-tts-2": [25.0, 20.0],
+  "inworld-tts-2-flash": [15.0, 10.0]
+ }
+}

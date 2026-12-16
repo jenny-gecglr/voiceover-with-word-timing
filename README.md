@@ -211,7 +211,7 @@ It starts its own server on 127.0.0.1, needs no key and spends nothing.
 
 ## Related repositories
 
-This skill is also part of the [video-production-tools](https://github.com/jenny-gecglr/video-production-tools) collection. It works on its own; the collection is not needed.
+This skill is also part of the [video-production-kit](https://github.com/jenny-gecglr/video-production-kit) kit. It works on its own; the kit is not needed.
 
 ## License
 

@@ -117,6 +117,20 @@ python scripts/tts.py your_script.txt --run --max-usd 1.00
 {"words": [{"word": "Nobody", "start": 0.1, "end": 0.48, "chunk": 1}]}
 ```
 
+## Alternative voice: Google AI Studio
+
+Use this when the user prefers a Google voice or has no Inworld key. It is done by hand in the browser, so no key is ever passed to a script.
+
+1. **Split.** Run the plan (`tts.py script.txt`, free) and use its chunk list as the list of parts to narrate, one part per request.
+2. **Generate in Google AI Studio.** The user opens Google AI Studio, picks its speech generation tool and a voice, pastes one part, listens and downloads the audio. Check the page for its current limits and price and tell the user; never quote a price from memory.
+3. **Collect.** Save the parts as `part-001.wav`, `part-002.wav` and so on in one folder, all in the same format. Join them: write a `list.txt` with one `file 'part-001.wav'` line per part, then `ffmpeg -f concat -safe 0 -i list.txt -c copy joined.wav`.
+4. **Word timings.** Google's page gives no word times, so transcribe the joined file against the script:
+   ```bash
+   python scripts/whisper_words.py joined.wav --output timings --script script.txt
+   ```
+   This writes `whisper_words.json` and `whisper.srt`. Read the similarity figure in the report; if it is low, say so and stop.
+5. **Approval gate: ears**, as in the steps above (names and unusual terms).
+
 ## Options
 
 `scripts/tts.py`:
@@ -163,7 +177,7 @@ Then ask: *"narrate this script"*. The skill shows the price and waits for your 
 | Trying voices by ear | best | fair | basic |
 | Price before sending | varies | you write it | yes, with a ceiling |
 | Long scripts, one timeline | varies | you write it | yes |
-| Several providers | no | some libraries do | no, Inworld only |
+| Several providers | no | some libraries do | Inworld in the script; Google AI Studio by hand |
 | Streaming playback | yes or no by product | often | no |
 
 If you need several providers or live streaming, use a library built for that.
@@ -197,13 +211,13 @@ It starts its own server on 127.0.0.1, needs no key and spends nothing.
 
 **I changed one sentence. What is sent again?** The chunk that holds it, plus any later chunk whose boundaries moved.
 
-**Can I use another provider?** Not without editing `build_request`, `call_api` and `clean_words`.
+**Can I use another provider?** Google AI Studio works by hand, see "Alternative voice: Google AI Studio". Another API needs edits to `build_request`, `call_api` and `clean_words`.
 
 ## Limitations
 
 - This is a rewrite of a tool used for real narrations.
 - Run on Windows 11 with Python 3.12 and ffmpeg 9.1.
-- Only the non-streaming endpoint; only Inworld.
+- Only the non-streaming endpoint; Inworld through the script, Google AI Studio by hand.
 - Which languages return word timestamps is the service's matter; the tool warns when a chunk comes back without them.
 - Joined audio has no added pause between chunks.
 - The SRT splitter is made for languages that put spaces between words.
@@ -216,18 +230,3 @@ This skill is also part of the [video-production-kit](https://github.com/jenny-g
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-## Alternative voice: Google AI Studio
-
-Use this when the user prefers a Google voice or has no Inworld key. It is done by hand in the browser, so no key is ever passed to a script.
-
-1. **Split.** Run the plan (`tts.py script.txt`, free) and use its chunk list as the list of parts to narrate, one part per request.
-2. **Generate in Google AI Studio.** The user opens Google AI Studio, picks its speech generation tool and a voice, pastes one part, listens and downloads the audio. Check the page for its current limits and price and tell the user; never quote a price from memory.
-3. **Collect.** Save the parts as `part-001.wav`, `part-002.wav` and so on in one folder, all in the same format. Join them: write a `list.txt` with one `file 'part-001.wav'` line per part, then `ffmpeg -f concat -safe 0 -i list.txt -c copy joined.wav`.
-4. **Word timings.** Google's page gives no word times, so transcribe the joined file against the script:
-   ```bash
-   python scripts/whisper_words.py joined.wav --output timings --script script.txt
-   ```
-   This writes `whisper_words.json` and `whisper.srt`. Read the similarity figure in the report; if it is low, say so and stop.
-5. **Approval gate: ears**, as in the steps above (names and unusual terms).
-

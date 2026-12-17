@@ -125,10 +125,10 @@ python scripts/tts.py your_script.txt --run --max-usd 1.00
 |---|---|---|
 | `--run` | off | call the API; without it you get the plan only |
 | `--max-usd` | none | refuse if the on-demand estimate is higher |
-| `--out` | `out/<script name>` | output folder; a filled folder is never overwritten |
+| `--output` | `out/<script name>` | output folder; a filled folder is never overwritten |
 | `--cache` | `.tts-cache` | paid answers are kept here and reused |
 | `--config`, `--preset` | none | named settings, see [examples/config.json](examples/config.json) |
-| `--voice`, `--model`, `--language` | Dennis, inworld-tts-2, en-US | voice settings |
+| `--voice-id`, `--model`, `--language` | Dennis, inworld-tts-2, en-US | voice settings |
 | `--speaking-rate` | service default | slower or faster |
 | `--format` | MP3 | MP3, WAV, LINEAR16, FLAC, OGG_OPUS |
 | `--steering` / `--no-steering` | off | keep delivery tags (inworld-tts-2 only) |
@@ -138,7 +138,7 @@ python scripts/tts.py your_script.txt --run --max-usd 1.00
 
 `scripts/compare_timings.py first second`: `--max-shift` (0.30 s), `--min-match` (0.97).
 
-`scripts/whisper_words.py audio --out DIR`: `--script`, `--model` (small.en), `--language`, `--beam`, `--no-vad`, `--min-similarity`.
+`scripts/whisper_words.py audio --output DIR`: `--script`, `--model` (small.en), `--language`, `--beam`, `--no-vad`, `--min-similarity`.
 
 ## Use it as a Claude Code skill
 
@@ -216,3 +216,18 @@ This skill is also part of the [video-production-kit](https://github.com/jenny-g
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Alternative voice: Google AI Studio
+
+Use this when the user prefers a Google voice or has no Inworld key. It is done by hand in the browser, so no key is ever passed to a script.
+
+1. **Split.** Run the plan (`tts.py script.txt`, free) and use its chunk list as the list of parts to narrate, one part per request.
+2. **Generate in Google AI Studio.** The user opens Google AI Studio, picks its speech generation tool and a voice, pastes one part, listens and downloads the audio. Check the page for its current limits and price and tell the user; never quote a price from memory.
+3. **Collect.** Save the parts as `part-001.wav`, `part-002.wav` and so on in one folder, all in the same format. Join them: write a `list.txt` with one `file 'part-001.wav'` line per part, then `ffmpeg -f concat -safe 0 -i list.txt -c copy joined.wav`.
+4. **Word timings.** Google's page gives no word times, so transcribe the joined file against the script:
+   ```bash
+   python scripts/whisper_words.py joined.wav --output timings --script script.txt
+   ```
+   This writes `whisper_words.json` and `whisper.srt`. Read the similarity figure in the report; if it is low, say so and stop.
+5. **Approval gate: ears**, as in the steps above (names and unusual terms).
+

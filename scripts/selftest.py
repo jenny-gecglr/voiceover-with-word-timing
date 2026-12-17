@@ -138,7 +138,7 @@ def main():
         with open(script, "w", encoding="utf-8") as f:
             f.write(SAMPLE)
         cache, out = os.path.join(tmp, "cache"), os.path.join(tmp, "out")
-        base = [script, "--endpoint", url, "--cache", cache, "--out", out, "--format", "WAV",
+        base = [script, "--endpoint", url, "--cache", cache, "--output", out, "--format", "WAV",
                 "--max-chars", "120", "--pause", "0"]
         code, text = main_quiet(base)
         rule("without --run nothing is sent and nothing is written",
@@ -199,7 +199,7 @@ def main():
         tts.call_api = lambda *args, **kwargs: attempted.append(1)
         try:
             code, text = main_quiet([script, "--endpoint", tts.ENDPOINT, "--cache", cache,
-                                     "--out", os.path.join(tmp, "k"), "--format", "WAV", "--run"])
+                                     "--output", os.path.join(tmp, "k"), "--format", "WAV", "--run"])
         finally:
             tts.call_api = real_call
         rule("a missing key is a clear message before any request",
@@ -222,7 +222,7 @@ def main():
             print("  [SKIP] MP3 join: ffmpeg not found")
         else:
             mp3_out = os.path.join(tmp, "mp3")
-            code, text = main_quiet([script, "--endpoint", url, "--cache", cache, "--out", mp3_out,
+            code, text = main_quiet([script, "--endpoint", url, "--cache", cache, "--output", mp3_out,
                                      "--max-chars", "120", "--pause", "0", "--run"])
             ok = code == 0
             if ok:

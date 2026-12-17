@@ -29,7 +29,7 @@ def words_of(text):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Word timestamps from audio with faster-whisper.")
     ap.add_argument("audio")
-    ap.add_argument("--out", required=True, help="folder for whisper_words.json and whisper.srt")
+    ap.add_argument("--output", required=True, help="folder for whisper_words.json and whisper.srt")
     ap.add_argument("--model", default="small.en", help="for other languages use a multilingual model such as small")
     ap.add_argument("--language", default="en")
     ap.add_argument("--beam", type=int, default=5, help="5 standard, 1 faster")
@@ -53,9 +53,9 @@ def main(argv=None):
         return fail("audio file not found: %s" % a.audio)
     if a.script and not os.path.isfile(a.script):
         return fail("script file not found: %s" % a.script)
-    targets = [os.path.join(a.out, n) for n in ("whisper_words.json", "whisper.srt")]
+    targets = [os.path.join(a.output, n) for n in ("whisper_words.json", "whisper.srt")]
     if any(os.path.exists(t) for t in targets):
-        return fail("%s already holds a transcript; choose another --out" % a.out)
+        return fail("%s already holds a transcript; choose another --output" % a.output)
     try:
         import numpy as np
         from faster_whisper import WhisperModel
@@ -76,14 +76,14 @@ def main(argv=None):
     if not words:
         print("WARNING: no words found (silent audio?)")
         return 1
-    os.makedirs(a.out, exist_ok=True)
+    os.makedirs(a.output, exist_ok=True)
     with open(targets[0], "w", encoding="utf-8") as f:
         json.dump(words, f, ensure_ascii=False, indent=1)
     srt_words = [dict(w) for w in words]
     srt_words[-1]["end"] = max(srt_words[-1]["end"], round(length, 3))   # last cue reaches the end of the audio
     with open(targets[1], "w", encoding="utf-8") as f:
         f.write(build_srt(srt_words, max_seconds=5.0))
-    print("audio %.2f s | %d words -> %s" % (length, len(words), a.out))
+    print("audio %.2f s | %d words -> %s" % (length, len(words), a.output))
     if a.script:
         with open(a.script, encoding="utf-8-sig") as f:
             ref = words_of(f.read())

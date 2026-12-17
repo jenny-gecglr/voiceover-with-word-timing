@@ -520,11 +520,11 @@ def main(argv=None):
     ap.add_argument("script", help="UTF-8 text file")
     ap.add_argument("--run", action="store_true", help="call the API (without it: plan and price only)")
     ap.add_argument("--max-usd", type=float, help="refuse to run if the on-demand estimate is higher")
-    ap.add_argument("--out", help="output folder (default: out/<script name>); -2, -3... if it is not empty")
+    ap.add_argument("--output", help="output folder (default: out/<script name>); -2, -3... if it is not empty")
     ap.add_argument("--cache", default=".tts-cache", help="answer cache folder (default: .tts-cache)")
     ap.add_argument("--config", help="JSON file with presets and optional prices")
     ap.add_argument("--preset", help="preset name from the config")
-    ap.add_argument("--voice", help="voice id")
+    ap.add_argument("--voice-id", help="voice id")
     ap.add_argument("--model", choices=MODELS)
     ap.add_argument("--language")
     ap.add_argument("--format", choices=sorted(EXT), help="audio encoding (default MP3)")
@@ -541,7 +541,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         cfg, prices = load_config(a.config, a.preset, {
-            "voiceId": a.voice, "model": a.model, "language": a.language, "audioEncoding": a.format,
+            "voiceId": a.voice_id, "model": a.model, "language": a.language, "audioEncoding": a.format,
             "speakingRate": a.speaking_rate, "steering": a.steering, "maxChunkChars": a.max_chars})
         url = check_endpoint(a.endpoint)
         try:
@@ -567,7 +567,7 @@ def main(argv=None):
         if cfg["audioEncoding"] not in ("WAV", "LINEAR16") and not shutil.which("ffmpeg"):
             raise InputError("ffmpeg is needed for %s and was not found; nothing was sent" % cfg["audioEncoding"])
         key = get_key(url)
-        out = fresh_dir(a.out or os.path.join("out", os.path.splitext(os.path.basename(a.script))[0]))
+        out = fresh_dir(a.output or os.path.join("out", os.path.splitext(os.path.basename(a.script))[0]))
         os.makedirs(os.path.join(out, "parts"), exist_ok=True)
         ext = EXT[cfg["audioEncoding"]]
         parts, words_per_chunk, durations = [], [], []

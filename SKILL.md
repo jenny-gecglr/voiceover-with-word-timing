@@ -33,10 +33,24 @@ The key check prints only True or False. Never print the key.
 5. **Approval gate: ears.** The user listens. Make a list of names and unusual terms and ask the user to check how they are said.
 6. **Second opinion (optional).** Transcribe the audio and compare the two timing lists.
    ```bash
-   python ~/.claude/skills/voiceover-with-word-timing/scripts/whisper_words.py out/script/joined.mp3 --out second --script script.txt
+   python ~/.claude/skills/voiceover-with-word-timing/scripts/whisper_words.py out/script/joined.mp3 --output second --script script.txt
    python ~/.claude/skills/voiceover-with-word-timing/scripts/compare_timings.py out/script/timestamps.json second/whisper_words.json
    ```
 7. **Note what was made:** voice, date, characters, price, output folder.
+
+## Alternative voice: Google AI Studio
+
+Use this when the user prefers a Google voice or has no Inworld key. It is done by hand in the browser, so no key is ever passed to a script.
+
+1. **Split.** Run the plan (`tts.py script.txt`, free) and use its chunk list as the list of parts to narrate, one part per request.
+2. **Generate in Google AI Studio.** The user opens Google AI Studio, picks its speech generation tool and a voice, pastes one part, listens and downloads the audio. Check the page for its current limits and price and tell the user; never quote a price from memory.
+3. **Collect.** Save the parts as `part-001.wav`, `part-002.wav` and so on in one folder, all in the same format. Join them: write a `list.txt` with one `file 'part-001.wav'` line per part, then `ffmpeg -f concat -safe 0 -i list.txt -c copy joined.wav`.
+4. **Word timings.** Google's page gives no word times, so transcribe the joined file against the script:
+   ```bash
+   python ~/.claude/skills/tts-word-timestamps/scripts/whisper_words.py joined.wav --output timings --script script.txt
+   ```
+   This writes `whisper_words.json` and `whisper.srt`. Read the similarity figure in the report; if it is low, say so and stop.
+5. **Approval gate: ears**, as in the steps above (names and unusual terms).
 
 ## Never do
 

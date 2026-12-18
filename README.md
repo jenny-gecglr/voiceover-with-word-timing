@@ -1,16 +1,12 @@
 # voiceover-with-word-timing
 
-![voiceover-with-word-timing](assets/banner.jpg)
+<img src="assets/banner.jpg" alt="voiceover-with-word-timing" width="770">
 
 **Turn a script into narration with word timestamps, and see the price before you pay it.**
 
 *Python CLI and Claude Code skill*
 
-![License: MIT](https://img.shields.io/badge/License-MIT-green) ![Claude Code skill](https://img.shields.io/badge/Claude_Code-skill-582377) ![Python](https://img.shields.io/badge/language-Python-1F3026)
-
-## See it in ten seconds
-
-Without `--run`, nothing is sent:
+Without `--run` the tool only prints a plan and a price. With `--run` it sends the script in chunks to the Inworld text to speech API, keeps every paid answer in a cache, and writes `joined.mp3`, `timestamps.json` and `subtitles.srt`.
 
 ```
 $ python scripts/tts.py examples/script.txt
@@ -25,7 +21,69 @@ Estimated audio: about 0.3 minutes (1000 characters is about 1 minute)
 Plan only. Nothing was sent. Add --run to generate.
 ```
 
-Why the timing check matters: here the word positions reported by the built-in Windows voice are compared with a speech-to-text run over the same audio:
+**Needs:** Python 3 and ffmpeg (every format except WAV). Real narration needs an Inworld account and API key and costs money beyond the free allowance. faster-whisper only for `whisper_words.py`.
+
+![License: MIT](https://img.shields.io/badge/License-MIT-green) ![Claude Code skill](https://img.shields.io/badge/Claude_Code-skill-582377) ![Python](https://img.shields.io/badge/language-Python-1F3026)
+
+## Try it, no account needed
+
+The plan above, made without a key and without sending anything:
+
+```bash
+git clone https://github.com/jenny-gecglr/voiceover-with-word-timing
+cd voiceover-with-word-timing
+python scripts/tts.py examples/script.txt
+```
+
+### The whole pipeline, free
+
+In one terminal start the stand-in server (it beeps once per word instead of speaking):
+
+```bash
+python examples/stand_in_server.py --port 8765
+```
+
+In a second terminal:
+
+```bash
+python scripts/tts.py examples/script.txt --run --endpoint http://127.0.0.1:8765/tts --max-chars 160
+```
+
+```
+STAND-IN endpoint http://127.0.0.1:8765/tts: no real speech, no cost.
+Voice: Dennis | model: inworld-tts-2 | format: MP3 | steering: off
+Chunks: 3 (limit 160 characters)
+  001   112 ch new    Nobody warned you about this. The quiet part is wh...
+  002   128 ch new    A habit does not announce itself. It arrives polit...
+  003    97 ch new    So tonight we look at one small habit, slowly, and...
+Characters: 337 in total, 337 would be sent
+Model                   on demand $       plan $   (prices as of 2026-11-13)
+inworld-tts-2                0.0084       0.0067   <- selected
+inworld-tts-2-flash          0.0051       0.0034
+Estimated audio: about 0.3 minutes (1000 characters is about 1 minute)
+  chunk 001/003 (API)
+  chunk 002/003 (API)
+  chunk 003/003 (API)
+Done: joined.mp3 | 63 words | 24.2 s -> out\script
+```
+
+`timestamps.json` looks like this, and `words` can feed a caption tool directly:
+
+```json
+{"words": [{"word": "Nobody", "start": 0.1, "end": 0.48, "chunk": 1}]}
+```
+
+### Real narration (needs an account, costs money)
+
+Set the `INWORLD_API_KEY` environment variable to the key from your Inworld account, then:
+
+```bash
+python scripts/tts.py your_script.txt --run --max-usd 1.00
+```
+
+### Why the timing check matters
+
+Here the word positions reported by the built-in Windows voice are compared with a speech-to-text run over the same audio:
 
 ```
 $ python scripts/compare_timings.py examples/voice_reported.json examples/speech_to_text.json
@@ -39,6 +97,14 @@ RESULT: CHECK BY EAR
 ```
 
 The reported positions ran further ahead the longer the audio went, by 9 seconds at the end. The pauses in the waveform agree with the speech-to-text list. Captions built on the first list would have looked right only for the first word or two.
+
+## Use it as a Claude Code skill
+
+```bash
+git clone https://github.com/jenny-gecglr/voiceover-with-word-timing ~/.claude/skills/voiceover-with-word-timing
+```
+
+Then ask: *"narrate this script"*. The skill shows the price and waits for your yes. See [SKILL.md](SKILL.md).
 
 ## Why this exists
 
@@ -80,45 +146,6 @@ flowchart LR
 - Each chunk's word times are shifted by the measured length of the audio before it.
 - A rate limit or server error is retried up to three times; other errors stop at once.
 
-## Quick start
-
-```bash
-git clone https://github.com/jenny-gecglr/voiceover-with-word-timing
-cd voiceover-with-word-timing
-python scripts/tts.py examples/script.txt
-```
-
-Try the whole pipeline for free. In one terminal start the stand-in server (it beeps once per word instead of speaking):
-
-```bash
-python examples/stand_in_server.py --port 8765
-```
-
-In a second terminal:
-
-```bash
-python scripts/tts.py examples/script.txt --run --endpoint http://127.0.0.1:8765/tts --max-chars 160
-```
-
-```
-  chunk 001/003 (API)
-  chunk 002/003 (API)
-  chunk 003/003 (API)
-Done: joined.mp3 | 63 words | 24.2 s -> out\script
-```
-
-For real narration, set the `INWORLD_API_KEY` environment variable to the key from your Inworld account, then:
-
-```bash
-python scripts/tts.py your_script.txt --run --max-usd 1.00
-```
-
-`timestamps.json` looks like this, and `words` can feed a caption tool directly:
-
-```json
-{"words": [{"word": "Nobody", "start": 0.1, "end": 0.48, "chunk": 1}]}
-```
-
 ## Alternative voice: Google AI Studio
 
 Use this when the user prefers a Google voice or has no Inworld key. It is done by hand in the browser, so no key is ever passed to a script.
@@ -156,14 +183,6 @@ Use this when the user prefers a Google voice or has no Inworld key. It is done 
 
 `scripts/whisper_words.py audio --output DIR`: `--script`, `--model` (small.en), `--language`, `--beam`, `--no-vad`, `--min-similarity`.
 
-## Use it as a Claude Code skill
-
-```bash
-git clone https://github.com/jenny-gecglr/voiceover-with-word-timing ~/.claude/skills/voiceover-with-word-timing
-```
-
-Then ask: *"narrate this script"*. The skill shows the price and waits for your yes. See [SKILL.md](SKILL.md).
-
 ## What makes it different
 
 - **Nothing is paid without your yes.** A plan is the default, `--max-usd` sets a hard ceiling, and only chunks that are not in the cache are priced.
@@ -200,7 +219,7 @@ python scripts/selftest.py
 ```
 
 ```
-SELFTEST OK 20/20
+SELFTEST OK 21/21
 ```
 
 It starts its own server on 127.0.0.1, needs no key and spends nothing.

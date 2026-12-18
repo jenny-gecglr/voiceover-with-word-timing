@@ -4,6 +4,8 @@
 
 **Turn a script into narration with word timestamps, and see the price before you pay it.**
 
+*Python CLI and Claude Code skill*
+
 ![License: MIT](https://img.shields.io/badge/License-MIT-green) ![Claude Code skill](https://img.shields.io/badge/Claude_Code-skill-582377) ![Python](https://img.shields.io/badge/language-Python-1F3026)
 
 ## See it in ten seconds

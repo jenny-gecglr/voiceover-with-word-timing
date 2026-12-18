@@ -4,7 +4,7 @@
 Typical use: the timestamps a voice service returned against a speech-to-text
 run over the same file. Words are aligned by text, then start times are compared.
 
-Each file is a list, or {"words": [...]}, of {"word","start","end"} or {"w","s","e"}.
+Each file is a list, or {"words": [...]}, of {"word","start","end"} (seconds; "end" may be left out).
 
 Exit codes: 0 within limits, 1 over a limit, 2 bad input.
 """
@@ -26,10 +26,12 @@ def load(path):
     if isinstance(data, dict):
         data = data["words"]
     out = []
-    for x in data:
-        word = x.get("word", x.get("w"))
-        start = float(x.get("start", x.get("s")))
-        end = float(x.get("end", x.get("e", start)))
+    for i, x in enumerate(data, 1):
+        if not isinstance(x, dict) or "word" not in x or "start" not in x:
+            raise ValueError('word %d needs the keys "word" and "start" (and "end"), in seconds: %r' % (i, x))
+        word = x["word"]
+        start = float(x["start"])
+        end = float(x.get("end", start))
         if norm(str(word)):
             out.append({"word": str(word), "start": start, "end": end})
     return out

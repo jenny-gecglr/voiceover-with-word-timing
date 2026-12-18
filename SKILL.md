@@ -47,7 +47,7 @@ Use this when the user prefers a Google voice or has no Inworld key. It is done 
 3. **Collect.** Save the parts as `part-001.wav`, `part-002.wav` and so on in one folder, all in the same format. Join them: write a `list.txt` with one `file 'part-001.wav'` line per part, then `ffmpeg -f concat -safe 0 -i list.txt -c copy joined.wav`.
 4. **Word timings.** Google's page gives no word times, so transcribe the joined file against the script:
    ```bash
-   python ~/.claude/skills/tts-word-timestamps/scripts/whisper_words.py joined.wav --output timings --script script.txt
+   python ~/.claude/skills/voiceover-with-word-timing/scripts/whisper_words.py joined.wav --output timings --script script.txt
    ```
    This writes `whisper_words.json` and `whisper.srt`. Read the similarity figure in the report; if it is low, say so and stop.
 5. **Approval gate: ears**, as in the steps above (names and unusual terms).

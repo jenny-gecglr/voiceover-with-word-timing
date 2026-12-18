@@ -218,6 +218,18 @@ def main():
         rule("compare_timings catches a missing word, accented text included",
              compare_timings.norm("Ação!") == "ação", not compare_timings.compare(a, dropped)["ok"])
 
+        old_file = os.path.join(tmp, "old_keys.json")
+        with open(old_file, "w", encoding="utf-8") as f:
+            json.dump([{"w": "a", "s": 0.0, "e": 0.4}], f)
+        try:
+            compare_timings.load(old_file)
+            old_msg = ""
+        except ValueError as exc:
+            old_msg = str(exc)
+        rule("compare_timings refuses w/s/e keys and names word/start/end",
+             bool(old_msg),
+             all(k in old_msg for k in ("word", "start", "end")))
+
         if not shutil.which("ffmpeg"):
             print("  [SKIP] MP3 join: ffmpeg not found")
         else:
